@@ -143,20 +143,24 @@ struct MultiStep {
 
     MultiStep(Solvers... s) : solvers{s...}{}
 
-    auto solve(const Solutions<Cube> &initial){
-        return run<0>(initial);
+    auto solve(const Solutions<Cube> &initial,
+        const unsigned max_depth = 30,
+        const unsigned slackness = 0){
+        return run<0>(initial, max_depth, slackness);
     }
 
 private:
     template<unsigned I>
-    Solutions<Cube> run(const Solutions<Cube> &previous) const {
+    Solutions<Cube> run(const Solutions<Cube> &previous,
+            const unsigned max_depth,
+            const unsigned slackness) const {
         if constexpr (I == sizeof...(Solvers)) {
             return previous;
         } else {
             const auto& solver = std::get<I>(solvers);
-            auto solutions = solver.solve(previous);
+            auto solutions = solver.solve(previous, max_depth, slackness);
 
-            return run<I + 1>(solutions);
+            return run<I + 1>(solutions, max_depth, slackness);
         }
     }
 };
