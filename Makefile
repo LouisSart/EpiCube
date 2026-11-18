@@ -11,26 +11,29 @@ LIB := $(wildcard $(LIB_DIR)/*.hpp) # Tous les fichiers headers de lib
 222SRC = 222/222.cpp # Le fichier source pour le 2x2x2
 333SRC = 333/333.cpp # Le fichier source pour le 3x3x3
 
-permutation: obj $(LIB)
+# obj est une "dépendance d'ordre" uniquement
+# sinon sa date de modif change à chaque fois qu'un fichier
+# est modifié à l'intérieur, et Make recompile tout ce qui va dedans
+permutation: $(LIB) | obj
 	$(CXX) $(STD) $(OPT) $(INC) $(TEST_DIR)/permutation_test.cpp -o $(OBJ_DIR)/permutation
 
-222: obj $(TEST_DIR)/222.cpp $(OBJ_DIR)/222.o
+$(OBJ_DIR)/222: $(TEST_DIR)/222.cpp $(OBJ_DIR)/222.o | obj
 	$(CXX) $(STD) $(OPT) $(INC) -c $(TEST_DIR)/222.cpp -o $(OBJ_DIR)/222_test.o
-	$(CXX) $(STD) $(OPT) $(INC) $(OBJ_DIR)/222.o  $(OBJ_DIR)/222_test.o -o $(OBJ_DIR)/222_test
+	$(CXX) $(STD) $(OPT) $(INC) $(OBJ_DIR)/222.o  $(OBJ_DIR)/222_test.o -o $(OBJ_DIR)/222
 
-$(OBJ_DIR)/222.o: obj $(LIB) $(222SRC)
+$(OBJ_DIR)/222.o: $(LIB) $(222SRC) | obj
 	$(CXX) $(STD) $(OPT) $(INC) -c $(222SRC) -o $(OBJ_DIR)/222.o
 
-333: obj $(TEST_DIR)/333.cpp $(OBJ_DIR)/333.o
+$(OBJ_DIR)/333: $(TEST_DIR)/333.cpp $(OBJ_DIR)/333.o | obj
 	$(CXX) $(STD) $(OPT) $(INC) -c $(TEST_DIR)/333.cpp -o $(OBJ_DIR)/333_test.o
-	$(CXX) $(STD) $(OPT) $(INC) $(OBJ_DIR)/333.o  $(OBJ_DIR)/333_test.o -o $(OBJ_DIR)/333_test
+	$(CXX) $(STD) $(OPT) $(INC) $(OBJ_DIR)/333.o  $(OBJ_DIR)/333_test.o -o $(OBJ_DIR)/333
 
-$(OBJ_DIR)/333.o: obj $(LIB) $(333SRC)
+$(OBJ_DIR)/333.o: $(LIB) $(333SRC) | obj
 	$(CXX) $(STD) $(OPT) $(INC) -c $(333SRC) -o $(OBJ_DIR)/333.o
 
 .PHONY: all clean
 
-# Ojects directory
+# Objects directory
 obj:
 	mkdir -p $(OBJ_DIR)
 
