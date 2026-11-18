@@ -5,7 +5,7 @@
 
 #include "../lib/permutation.hpp"  // Move type
 #include "move.hpp"  // Move type
-#include "utils.hpp"  // print
+#include "../lib/utils.hpp"  // print
 
 namespace Cube333 {
 
