@@ -23,7 +23,7 @@ int main(int argc, const char* argv[]) {
     assert(cc.is_solved());
 
     PruningTable<CARD> ptable;
-    ptable.generate(index, from_index, moves, 6, 9);
+    ptable.generate<CubieCube>(index, from_index, moves, 6, 9);
     // ptable.generate(index, from_index, std::array{U, U3, R, R3, F, F3}, 6, 9); // QTM
     ptable.show_distribution();
 
