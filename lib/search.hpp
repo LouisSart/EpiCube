@@ -145,7 +145,7 @@ struct MultiStep {
 
     auto solve(const Solutions<Cube> &initial,
         const unsigned max_depth = 30,
-        const unsigned slackness = 0){
+        const unsigned slackness = 0) const {
         return run<0>(initial, max_depth, slackness);
     }
 
