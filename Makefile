@@ -17,21 +17,21 @@ LIB := $(wildcard $(LIB_DIR)/*.hpp) # Tous les fichiers headers de lib
 permutation: $(LIB) | obj
 	$(CXX) $(STD) $(OPT) $(INC) $(TEST_DIR)/permutation_test.cpp -o $(OBJ_DIR)/permutation
 
-$(OBJ_DIR)/222: $(TEST_DIR)/222.cpp $(OBJ_DIR)/222.o | obj
+222: $(TEST_DIR)/222.cpp $(OBJ_DIR)/222.o | obj
 	$(CXX) $(STD) $(OPT) $(INC) -c $(TEST_DIR)/222.cpp -o $(OBJ_DIR)/222_test.o
 	$(CXX) $(STD) $(OPT) $(INC) $(OBJ_DIR)/222.o  $(OBJ_DIR)/222_test.o -o $(OBJ_DIR)/222
 
 $(OBJ_DIR)/222.o: $(LIB) $(222SRC) | obj
 	$(CXX) $(STD) $(OPT) $(INC) -c $(222SRC) -o $(OBJ_DIR)/222.o
 
-$(OBJ_DIR)/333: $(TEST_DIR)/333.cpp $(OBJ_DIR)/333.o | obj
+333: $(TEST_DIR)/333.cpp $(OBJ_DIR)/333.o | obj
 	$(CXX) $(STD) $(OPT) $(INC) -c $(TEST_DIR)/333.cpp -o $(OBJ_DIR)/333_test.o
 	$(CXX) $(STD) $(OPT) $(INC) $(OBJ_DIR)/333.o  $(OBJ_DIR)/333_test.o -o $(OBJ_DIR)/333
 
 $(OBJ_DIR)/333.o: $(LIB) $(333SRC) | obj
 	$(CXX) $(STD) $(OPT) $(INC) -c $(333SRC) -o $(OBJ_DIR)/333.o
 
-.PHONY: all clean
+.PHONY: all clean 222 333
 
 # Objects directory
 obj:
