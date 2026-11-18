@@ -325,6 +325,25 @@ void test_overloads() {
     solutions = IDAstar<false, CubieCube>(root, estimate, is_solved, expand);
 }
 
+
+void test_node_symmetry() {
+    // auto cc = CubieCube("R' U' F U' B2 U R2 D2 F2 L2 B2 D L2 U F2 U' R B' F L' B D B' L' R' U' F");
+    auto cc = CubieCube::random_state();
+    unsigned s_fb = 0, s_lr = symmetry_index(1, 0, 0, 0), s_ud = symmetry_index(2, 0, 0, 0);
+
+    auto root_fb = make_root(cc);
+    auto root_lr = make_root(cc.get_conjugate(s_lr), false, s_lr);
+    auto root_ud = make_root(cc.get_conjugate(s_ud), false, s_ud);
+    
+    auto solutions = IDAstar<false, CubieCube>( // EO solver with no pruning
+        {root_fb, root_lr, root_ud}, [](const CubieCube& cc){return 0;},
+        [](const CubieCube& cc){return cc.eo.index(true) == 0;},
+        expand
+    );
+
+    show(solutions);
+}
+
 int main() {
     test_move_apply();
     test_copy_constructor();
@@ -343,5 +362,6 @@ int main() {
     test_api();
     test_generate();
     test_overloads();
+    test_node_symmetry();
     return 0;
 }

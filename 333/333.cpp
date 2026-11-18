@@ -225,7 +225,7 @@ Solutions<CubieCube> expand(Node<CubieCube>::sptr node) {
         next = node->state;
         next.apply(move);
         children.emplace_back(new Node(
-            next, node->depth + 1, node->shared_from_this(), node->inverse, move));
+            next, node->depth + 1, node->shared_from_this(), node->inverse, move, node->sym));
         }
         return children;
 }
