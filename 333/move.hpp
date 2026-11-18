@@ -8,7 +8,7 @@
 namespace Cube333 {
 
 constexpr unsigned N_HTM_MOVES = 18;
-enum Move { U, U2, U3, D, D2, D3, R, R2, R3, L, L2, L3, F, F2, F3, B, B2, B3 };
+enum Move { U, U2, U3, D, D2, D3, R, R2, R3, L, L2, L3, F, F2, F3, B, B2, B3, NONE };
 std::ostream &operator<<(std::ostream &, const Move &);
 
 const std::vector<Move> allowed_next(const Move);

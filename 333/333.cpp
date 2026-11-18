@@ -41,11 +41,27 @@ std::ostream &operator<<(std::ostream &os, const Edge &e) {
 }
 
 std::ostream &operator<<(std::ostream &os, const Move &move) {
-    static std::string move_str[N_HTM_MOVES]{"U", "U2", "U'", "D", "D2", "D'",
-                                    "R", "R2", "R'", "L", "L2", "L'",
-                                    "F", "F2", "F'", "B", "B2", "B'"};
-
-    os << move_str[move];
+    switch (move) {
+        case U:  os << "U"; break;
+        case U2: os << "U2"; break;
+        case U3: os << "U'"; break;
+        case D:  os << "D"; break;
+        case D2: os << "D2"; break;
+        case D3: os << "D'"; break;
+        case R:  os << "R"; break;
+        case R2: os << "R2"; break;
+        case R3: os << "R'"; break;
+        case L:  os << "L"; break;
+        case L2: os << "L2"; break;
+        case L3: os << "L'"; break;
+        case F:  os << "F"; break;
+        case F2: os << "F2"; break;
+        case F3: os << "F'"; break;
+        case B:  os << "B"; break;
+        case B2: os << "B2"; break;
+        case B3: os << "B'"; break;
+        default : os << "-";
+    }
     return os;
 }
 
@@ -215,6 +231,14 @@ CubieCube operator^(const CubieCube &c1, const unsigned n) {
     }
     return ret;
 }
+
+typename Node<CubieCube>::sptr make_root(const CubieCube &cube,
+                                    const bool &inverse = false,
+                                    const unsigned &sym = 0) {
+    return typename Node<CubieCube>::sptr(
+        new Node(cube, 0, typename Node<CubieCube>::sptr{nullptr}, inverse, NONE, sym));
+}
+
 
 Solutions<CubieCube> expand(Node<CubieCube>::sptr node) {
     // default expansion function for CubieCube
