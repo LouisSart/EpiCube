@@ -27,3 +27,6 @@ struct HTM {
 
 Sequence<Move> make_sequence(const std::string);
 };
+
+template<>
+void Sequence<Cube333::Move>::show(const bool, const bool) const;

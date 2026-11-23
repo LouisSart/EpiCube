@@ -334,6 +334,27 @@ void test_overloads() {
         );
 }
 
+void test_expansion() {
+    auto make_child = [](const CCNode &node, const Move &m){
+        auto child = node->state;
+        child.apply(m);
+            return CCNode{new Node(
+            child,
+            node->depth + 1,
+            node->shared_from_this(),
+            node->inverse,
+            m,
+            node->sym
+        )};
+    };
+
+    auto node = make_root(CubieCube());
+    assert(node->get_path().size() == 0);
+    for (Move m : HTM::moves) {node = make_child(node, m);}
+    assert(node->get_path().size() == N_HTM_MOVES);
+    print("All HTM moves in a Sequence<Move>:");
+    node->get_path().show();
+}
 
 void test_node_symmetry() {
     // use fixed state so we can do checks
@@ -375,6 +396,7 @@ int main() {
     test_api();
     test_generate();
     test_overloads();
+    test_expansion();
     test_node_symmetry();
     return 0;
 }

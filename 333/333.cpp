@@ -251,7 +251,7 @@ Solutions<CubieCube, Move> expand(CCNode node) {
         children.emplace_back(new Node(
             next, node->depth + 1, node->shared_from_this(), node->inverse, move, node->sym));
         }
-        return children;
+    return children;
 }
 
 // SYMMETRY INDEX
@@ -324,6 +324,7 @@ Move move_conj(const Move &m, const unsigned &s) {
         }
         return ret;
     }();
+    if (m >= Move::NONE) return Move::NONE;
     return move_conj_table[s * N_HTM_MOVES + m];
 }
 
@@ -338,6 +339,7 @@ Move move_anti_conj(const Move &m, const unsigned &s) {
         }
         return ret;
     }();
+    if (m >= Move::NONE) return Move::NONE;
     return move_anti_conj_table[s * N_HTM_MOVES + m];
 }
 
@@ -466,13 +468,29 @@ CubieCube CubieCube::get_conjugate(const unsigned &c) const {
 }; // namespace Cube 333
 
 template<>
-Sequence<Cube333::Move> Node<Cube333::CubieCube, Cube333::Move>::get_path() const {
+void Sequence<Cube333::Move>::show(const bool show_length, const bool line_break) const {
+    unsigned actual_size = 0;
+    if (inv_flag) std::cout << "(";
+    for (const auto m : *this) {
+        if (m != Cube333::Move::NONE) {
+            std::cout << m << " ";
+            ++actual_size;
+        }
+    }
+    if (this->size() > 0) std::cout << "\b";
+    if (inv_flag) std::cout << ")";
+    if (show_length) std::cout << " (" << actual_size << ")";
+    if (line_break) std::cout << std::endl;
+}
 
+template<>
+Sequence<Cube333::Move> Node<Cube333::CubieCube, Cube333::Move>::get_path() const {
     Sequence<Cube333::Move> path;
     path.inv_flag = inverse;
     csptr p = this->shared_from_this();
-    while (p->parent != nullptr) {
-        path.prepend(move_anti_conj((Cube333::Move)(p->last_move), p->sym));
+
+    while (!p->is_root()) {
+        path.prepend(move_anti_conj(p->last_move, p->sym));
         p = p->parent;
     }
     return path;

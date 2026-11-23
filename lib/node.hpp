@@ -25,7 +25,7 @@ struct Node : public std::enable_shared_from_this<Node<Cube, Move>> {
         : state{c}, depth{d}, parent{p}, inverse{inv}, last_move{move}, sym{s} {}
 
    public:
-    bool is_root() const { return parent == nullptr; }
+    bool is_root() const { return (parent == nullptr || depth == 0); }
 
     Sequence<Move> get_path() const; // to be defined elsewhere
 

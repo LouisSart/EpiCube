@@ -13,16 +13,7 @@ struct Sequence : std::vector<Move> {
     template<typename... Args> requires (std::same_as<Args, Move> && ...) // Only use this with parameter packs of type 'Move'
     Sequence(Args... args) : std::vector<Move>{{ args... }} {} // Constructeur par brace-enclosed
     
-    void show(const bool show_length=true, const bool line_break=true) const {
-        if (inv_flag) std::cout << "(";
-        for (const auto m : *this) {
-            std::cout << m << " ";
-        }
-        if (this->size() > 0) std::cout << "\b";
-        if (inv_flag) std::cout << ")";
-        if (show_length) std::cout << " (" << this->size() << ")";
-        if (line_break) std::cout << std::endl;
-    }
+    void show(const bool show_length=true, const bool line_break=true) const;
     void prepend(const Move &m){
         this->insert(this->begin(), m);
     }
