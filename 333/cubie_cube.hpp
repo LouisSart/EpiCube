@@ -33,8 +33,18 @@ struct CubieCube {
     static CubieCube random_state();
 };
 
+using CCNode = Node<CubieCube, Move>::sptr;
+
 bool operator==(const CubieCube &, const CubieCube &);
 CubieCube operator*(const CubieCube &, const CubieCube &);
 CubieCube operator^(const CubieCube &, const CubieCube &);
-Solutions<CubieCube> expand(Node<CubieCube>::sptr);
+Solutions<CubieCube, Move> expand(CCNode);
+CCNode make_root(const CubieCube &cube,
+                const bool &inverse = false,
+                const unsigned &sym = 0);
+Sequence<Move> get_path(CCNode);
 }; // namespace Cube333
+
+// out of namespace declaration and definition
+template <>
+void Solutions<Cube333::CubieCube, Cube333::Move>::show() const;

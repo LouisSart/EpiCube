@@ -39,4 +39,4 @@ obj:
 
 # Règle de nettoyage
 clean:
-	rm -f $(OBJ_DIR)/*.o $(OBJ_DIR)/test 
+	rm -f $(OBJ_DIR)/*

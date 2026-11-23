@@ -298,51 +298,55 @@ void test_generate() {
     fs::remove_all(tmp);
 }
 
-
-bool is_solved(const CubieCube &cube) { return cube.is_solved(); }
-unsigned estimate(const CubieCube &cube) {
-    if (cube.is_solved())
-        return 0;
-    else
-        return 1;
-}
-
 void test_overloads() {
-    auto state = CubieCube();
-    state.apply(make_sequence("R' U' F"));
+    auto state = CubieCube("R' U' F");
     auto root = make_root(state);
     auto root_inverse = make_root(state.get_inverse(), true);
 
     // Multiple starting positions
     auto solutions =
-        IDAstar<false, CubieCube>({root, root_inverse}, estimate, is_solved, expand);
+        IDAstar<false, CubieCube, Move>(
+            {root, root_inverse},
+            [](const CubieCube& cc){return 0;},
+            [](const CubieCube &cube) { return cube.is_solved(); },
+            expand
+        );
 
     for (auto sol : solutions) {
-        sol->get_path<Move>();
+        assert(sol->get_path().size() == 3);
     }
 
     // Single starting position
-    solutions = IDAstar<false, CubieCube>(root, estimate, is_solved, expand);
+    solutions =
+        IDAstar<false, CubieCube, Move>(
+            root,
+            [](const CubieCube& cc){return 0;},
+            [](const CubieCube &cube) { return cube.is_solved(); },
+            expand
+        );
 }
 
 
 void test_node_symmetry() {
-    // auto cc = CubieCube("R' U' F U' B2 U R2 D2 F2 L2 B2 D L2 U F2 U' R B' F L' B D B' L' R' U' F");
-    auto cc = CubieCube::random_state();
+    // use fixed state so we can do checks
+    auto cc = CubieCube("R' U' F U' B2 U R2 D2 L2 B2 D L2 U F2 U' R B' F L' B D B' L' R' U' F");
     unsigned s_fb = 0, s_lr = symmetry_index(1, 0, 0, 0), s_ud = symmetry_index(2, 0, 0, 0);
 
     auto root_fb = make_root(cc);
     auto root_lr = make_root(cc.get_conjugate(s_lr), false, s_lr);
     auto root_ud = make_root(cc.get_conjugate(s_ud), false, s_ud);
     
-    auto solutions = IDAstar<false, CubieCube>( // EO solver with no pruning
+    auto solutions = IDAstar<false, CubieCube, Move>( // EO solver with no pruning
         {root_fb, root_lr, root_ud}, [](const CubieCube& cc){return 0;},
         [](const CubieCube& cc){return cc.eo.index(true) == 0;},
         expand
     );
 
-    show(solutions);
-}
+    solutions.show();
+    assert(solutions.size() == 20);
+    assert(solutions[0]->sym == symmetry_index(2, 0, 0, 0)); // UD axis
+    assert(solutions.back()->sym == 0); // FB axis
+};
 
 int main() {
     test_move_apply();

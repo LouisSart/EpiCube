@@ -24,21 +24,4 @@ Sequence<Move> symmetrize(const Sequence<Move> &, const unsigned &);
 Sequence<Move> anti_symmetrize(const Sequence<Move> &, const unsigned &);
 unsigned sym_combine(const unsigned &, const unsigned &);
 
-template<typename Cube>
-Sequence<Move> get_path(typename Node<Cube>::sptr node) {
-    Sequence<Move> ret;
-
-    while (!node->is_root()) {
-        ret.prepend(move_anti_conj((Move)node->last_move, node->sym));
-        node = node->parent;
-    }
-    return ret;
-}
-
-template<typename Cube>
-void show(const Solutions<Cube>& solutions) {
-    for (auto node : solutions) {
-        get_path<Cube>(node).show();
-    }
-}
 }; // namespace Cube333

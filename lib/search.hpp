@@ -7,37 +7,32 @@
 
 #include "node.hpp"
 
-template <typename Cube>
-struct Solutions : public std::vector<typename Node<Cube>::sptr> {
+template <typename Cube, typename Move>
+struct Solutions : public std::vector<typename Node<Cube, Move>::sptr> {
     unsigned best_hope;
 
     Solutions() {};
-    template<typename... Args> requires (std::same_as<Args, typename Node<Cube>::sptr> && ...)
-    Solutions(Args... args) : std::vector<typename Node<Cube>::sptr>{{ args... }} {} // Constructeur par brace-enclosed
+    template<typename... Args> requires (std::same_as<Args, typename Node<Cube, Move>::sptr> && ...)
+    Solutions(Args... args) : std::vector<typename Node<Cube, Move>::sptr>{{ args... }} {} // Constructeur par brace-enclosed
 
     void sort_by_depth() {
         std::sort(this->begin(), this->end(),
-                  [](const Node<Cube>::sptr node1, const Node<Cube>::sptr node2) {
+                  [](const Node<Cube, Move>::sptr node1, const Node<Cube, Move>::sptr node2) {
                       return (node1->depth < node2->depth);
                   });
     }
 
-    template<typename Move>
-    void show() const {
-        for (auto node : *this) {
-            node->template get_path<Move>().show();
-        }
-    }
+    void show() const; // should be specialized elsewhere cause it depends on move type and deconjugation
 };
 
-template <bool verbose = false, typename Cube>
-Solutions<Cube> depth_first_search(Solutions<Cube> queue,
+template <bool verbose = false, typename Cube, typename Move>
+Solutions<Cube, Move> depth_first_search(Solutions<Cube, Move> queue,
                                       std::function<unsigned(const Cube&)> estimate,
                                       std::function<bool(const Cube&)> is_solved,
-                                      std::function<Solutions<Cube>(typename Node<Cube>::sptr)> expand,
+                                      std::function<Solutions<Cube, Move>(typename Node<Cube, Move>::sptr)> expand,
                                       const unsigned max_depth = 4) {
     // Main implementation starting from any number of root states
-    Solutions<Cube> solutions;
+    Solutions<Cube, Move> solutions;
     solutions.best_hope = 100;
     unsigned node_counter = 0, hope;
 
@@ -66,22 +61,22 @@ Solutions<Cube> depth_first_search(Solutions<Cube> queue,
     return solutions;
 }
 
-template <bool verbose = false, typename Cube>
-Solutions<Cube> depth_first_search(const typename Node<Cube>::sptr root,
+template <bool verbose = false, typename Cube, typename Move>
+Solutions<Cube, Move> depth_first_search(const typename Node<Cube, Move>::sptr root,
                                       std::function<unsigned(const Cube&)> estimate,
                                       std::function<bool(const Cube&)> is_solved,
-                                      std::function<Solutions<Cube>(typename Node<Cube>::sptr)> expand,
+                                      std::function<Solutions<Cube, Move>(typename Node<Cube, Move>::sptr)> expand,
                                       const unsigned max_depth = 4) {
     // Overload for solving a single starting position
-    Solutions<Cube> queue({root});
+    Solutions<Cube, Move> queue({root});
     return depth_first_search<verbose>(queue, estimate, is_solved,
                                        expand, max_depth);
 }
 
-template <bool verbose = false, typename Cube>
-Solutions<Cube> IDAstar(Solutions<Cube> roots,
+template <bool verbose = false, typename Cube, typename Move>
+Solutions<Cube, Move> IDAstar(Solutions<Cube, Move> roots,
                            std::function<unsigned(const Cube&)> estimate, std::function<bool(const Cube&)> is_solved,
-                           std::function<Solutions<Cube>(typename Node<Cube>::sptr)> expand,
+                           std::function<Solutions<Cube, Move>(typename Node<Cube, Move>::sptr)> expand,
                            const unsigned max_depth = 20,
                            const unsigned slackness = 0) {
     // Main implementation, starting from any number of root nodes
@@ -91,7 +86,7 @@ Solutions<Cube> IDAstar(Solutions<Cube> roots,
             std::min(estimate(root->state) + root->depth, search_depth);
     }
 
-    Solutions<Cube> solutions;
+    Solutions<Cube, Move> solutions;
     while (solutions.size() == 0 && search_depth <= max_depth) {
         if constexpr (verbose) {
             std::cout << "Searching at depth " << search_depth << std::endl;
@@ -125,25 +120,25 @@ Solutions<Cube> IDAstar(Solutions<Cube> roots,
     return solutions;
 }
 
-template <bool verbose = false, typename Cube>
-Solutions<Cube> IDAstar(const typename Node<Cube>::sptr root,
+template <bool verbose = false, typename Cube, typename Move>
+Solutions<Cube, Move> IDAstar(const typename Node<Cube, Move>::sptr root,
                            std::function<unsigned(const Cube&)> estimate, std::function<bool(const Cube&)> is_solved,
-                           std::function<Solutions<Cube>(typename Node<Cube>::sptr)> expand,
+                           std::function<Solutions<Cube, Move>(typename Node<Cube, Move>::sptr)> expand,
                            const unsigned max_depth = 20,
                            const unsigned slackness = 0) {
     // Overload for solving a single starting position
-    Solutions<Cube> queue{root};
+    Solutions<Cube, Move> queue{root};
     return IDAstar<verbose>(queue, estimate, is_solved, expand,
                             max_depth, slackness);
 }
 
-template<typename Cube, typename... Solvers>
+template<typename Cube, typename Move, typename... Solvers>
 struct MultiStep {
     std::tuple<Solvers...> solvers;
 
     MultiStep(Solvers... s) : solvers{s...}{}
 
-    auto solve(const Solutions<Cube> &initial,
+    auto solve(const Solutions<Cube, Move> &initial,
         const unsigned max_depth = 30,
         const unsigned slackness = 0) const {
         return run<0>(initial, max_depth, slackness);
@@ -151,7 +146,7 @@ struct MultiStep {
 
 private:
     template<unsigned I>
-    Solutions<Cube> run(const Solutions<Cube> &previous,
+    Solutions<Cube, Move> run(const Solutions<Cube, Move> &previous,
             const unsigned max_depth,
             const unsigned slackness) const {
         if constexpr (I == sizeof...(Solvers)) {
@@ -189,8 +184,8 @@ void generate_left_coset_table(std::function<unsigned(const Cube&)> index, std::
     if constexpr (verbose) print(coset_index, "equivalence classes");
 }
 
-template<typename Cube>
-void BFS_traversal(std::function<void(const typename Node<Cube>::sptr)> process, std::function<bool(const typename Node<Cube>::sptr)> is_visited, const auto &moves) {
+template<typename Cube, typename Move>
+void BFS_traversal(std::function<void(const typename Node<Cube, Move>::sptr)> process, std::function<bool(const typename Node<Cube, Move>::sptr)> is_visited, const auto &moves) {
     // BFS graph traversal for object type 'Cube' and connections generated by 'moves'
     // the process 'function' will be applied if the 'is_visited' fonction returns false
     std::deque queue{make_root(Cube())};
@@ -216,11 +211,11 @@ std::vector<Sequence<Move>> make_generators(unsigned (*index)(const Cube&), cons
     std::set<unsigned> visited;
     std::vector<Sequence<Move>> generators;
 
-    BFS_traversal<Cube>([&index, &visited, &generators](const Node<Cube>::sptr node){
+    BFS_traversal<Cube>([&index, &visited, &generators](const Node<Cube, Move>::sptr node){
                     visited.insert(index(node->state));
                     generators.push_back(node->template get_path<Move>());
                 },
-                [&index, &visited](const Node<Cube>::sptr node){
+                [&index, &visited](const Node<Cube, Move>::sptr node){
                     return visited.contains(index(node->state));
                 },
                 moves);

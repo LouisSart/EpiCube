@@ -232,18 +232,18 @@ CubieCube operator^(const CubieCube &c1, const unsigned n) {
     return ret;
 }
 
-typename Node<CubieCube>::sptr make_root(const CubieCube &cube,
-                                    const bool &inverse = false,
-                                    const unsigned &sym = 0) {
-    return typename Node<CubieCube>::sptr(
-        new Node(cube, 0, typename Node<CubieCube>::sptr{nullptr}, inverse, NONE, sym));
+CCNode make_root(const CubieCube &cube,
+                const bool &inverse,
+                const unsigned &sym) {
+    return CCNode(
+        new Node(cube, 0, CCNode{nullptr}, inverse, NONE, sym));
 }
 
 
-Solutions<CubieCube> expand(Node<CubieCube>::sptr node) {
+Solutions<CubieCube, Move> expand(CCNode node) {
     // default expansion function for CubieCube
     auto directions = allowed_next((Move)(node->last_move));
-    Solutions<CubieCube> children;
+    Solutions<CubieCube, Move> children;
     CubieCube next;
     for (auto &&move : directions) {
         next = node->state;
@@ -252,6 +252,14 @@ Solutions<CubieCube> expand(Node<CubieCube>::sptr node) {
             next, node->depth + 1, node->shared_from_this(), node->inverse, move, node->sym));
         }
         return children;
+}
+
+Sequence<Move> get_path(const CCNode node) {
+    return node->get_path(
+        [](const Node<CubieCube, Move>::csptr &node){
+            return move_anti_conj((Move)(node->last_move), node->sym);
+        }
+    );
 }
 
 // SYMMETRY INDEX
@@ -464,3 +472,10 @@ CubieCube CubieCube::get_conjugate(const unsigned &c) const {
     return ret;
 }
 }; // namespace Cube 333
+
+template <>
+void Solutions<Cube333::CubieCube, Cube333::Move>::show() const {
+    for (auto node : (*this)) {
+        get_path(node).show();
+    }
+}
