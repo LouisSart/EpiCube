@@ -172,8 +172,16 @@ void test_symmetries() {
     }
 }
 
+void test_move_conjugations() {
+    for (unsigned s = 0; s < N_SYM; ++s) {
+        for (Move m : HTM::moves) {
+            assert(move_conj(move_anti_conj(m, s), s) == m);
+        }
+    }
+}
+
 void test_combinations() {
-    for (unsigned s1 = 0; s1 < 1; ++s1) {
+    for (unsigned s1 = 0; s1 < N_SYM; ++s1) {
         for (unsigned s2 = 0; s2 < N_SYM; ++s2) {
             for (Move m : HTM::moves) {
                 assert(move_conj(move_conj(m, s1), s2) ==
@@ -359,6 +367,7 @@ int main() {
     test_move_translation();
     test_move_permutation();
     test_symmetries();
+    test_move_conjugations();
     test_combinations();
     test_algorithm();
     test_apply();
