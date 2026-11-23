@@ -477,10 +477,3 @@ Sequence<Cube333::Move> Node<Cube333::CubieCube, Cube333::Move>::get_path() cons
     }
     return path;
 }
-
-template <>
-void Solutions<Cube333::CubieCube, Cube333::Move>::show() const {
-    for (auto node : (*this)) {
-        node->get_path().show();
-    }
-}

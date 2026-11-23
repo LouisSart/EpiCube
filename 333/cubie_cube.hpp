@@ -45,8 +45,5 @@ CCNode make_root(const CubieCube &cube,
 }; // namespace Cube333
 
 // out of namespace declaration and definition
-template <>
-void Solutions<Cube333::CubieCube, Cube333::Move>::show() const;
-
 template<>
 Sequence<Cube333::Move> Node<Cube333::CubieCube, Cube333::Move>::get_path() const;

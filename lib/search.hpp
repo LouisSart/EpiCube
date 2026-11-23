@@ -22,7 +22,11 @@ struct Solutions : public std::vector<typename Node<Cube, Move>::sptr> {
                   });
     }
 
-    void show() const; // should be specialized elsewhere cause it depends on move type and deconjugation
+    void show() const {
+        for (auto node : (*this)) {
+            node->get_path().show();
+        }
+    }
 };
 
 template <bool verbose = false, typename Cube, typename Move>
