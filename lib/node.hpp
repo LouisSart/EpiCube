@@ -27,35 +27,7 @@ struct Node : public std::enable_shared_from_this<Node<Cube, Move>> {
    public:
     bool is_root() const { return parent == nullptr; }
 
-    std::vector<sptr> expand(const auto &directions) {
-        // Generates the children of the current node
-        std::vector<sptr> children;
-        Cube next;
-        for (auto &&move : directions) {
-            next = state;
-            next.apply(move);
-            children.emplace_back(new Node(
-                next, depth + 1, this->shared_from_this(), inverse, move));
-        }
-        return children;
-    };
-
-    Sequence<Move> get_path(
-        const std::function<Move(const Node<Cube, Move>::csptr&)> rotate = [](const Node<Cube, Move>::csptr& node){return node->last_move;}) const {
-
-        // rotate function should return the equivalent node->last_move
-        // after rotation by node->symmetry. Defaults to returning the raw
-        // node-last_move (no rotation case)
-
-        Sequence<Move> path;
-        path.inv_flag = inverse;
-        csptr p = this->shared_from_this();
-        while (p->parent != nullptr) {
-            path.prepend(rotate(p));
-            p = p->parent;
-        }
-        return path;
-    }
+    Sequence<Move> get_path() const; // to be defined elsewhere
 
     csptr get_root() const {
         auto p = this->shared_from_this();

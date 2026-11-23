@@ -254,14 +254,6 @@ Solutions<CubieCube, Move> expand(CCNode node) {
         return children;
 }
 
-Sequence<Move> get_path(const CCNode node) {
-    return node->get_path(
-        [](const Node<CubieCube, Move>::csptr &node){
-            return move_anti_conj((Move)(node->last_move), node->sym);
-        }
-    );
-}
-
 // SYMMETRY INDEX
 unsigned symmetry_index(const unsigned c_surf, const unsigned c_y,
                         const unsigned c_z2, const unsigned c_lr) {
@@ -473,9 +465,22 @@ CubieCube CubieCube::get_conjugate(const unsigned &c) const {
 }
 }; // namespace Cube 333
 
+template<>
+Sequence<Cube333::Move> Node<Cube333::CubieCube, Cube333::Move>::get_path() const {
+
+    Sequence<Cube333::Move> path;
+    path.inv_flag = inverse;
+    csptr p = this->shared_from_this();
+    while (p->parent != nullptr) {
+        path.prepend(move_anti_conj((Cube333::Move)(p->last_move), p->sym));
+        p = p->parent;
+    }
+    return path;
+}
+
 template <>
 void Solutions<Cube333::CubieCube, Cube333::Move>::show() const {
     for (auto node : (*this)) {
-        get_path(node).show();
+        node->get_path().show();
     }
 }
