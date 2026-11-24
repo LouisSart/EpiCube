@@ -142,24 +142,35 @@ struct MultiStep {
 
     MultiStep(Solvers... s) : solvers{s...}{}
 
-    auto solve(const Solutions<Cube, Move> &initial,
-        const unsigned max_depth = 30,
-        const unsigned slackness = 0) const {
-        return run<0>(initial, max_depth, slackness);
+    template<bool verbose=true>
+    auto solve(const Solutions<Cube, Move> &initial) const {
+        if (verbose) {
+            print("Step, root nodes, solutions length, time taken (ms)");
+        }
+        return run<0, verbose>(initial);
     }
 
 private:
-    template<unsigned I>
-    Solutions<Cube, Move> run(const Solutions<Cube, Move> &previous,
-            const unsigned max_depth,
-            const unsigned slackness) const {
+    template<unsigned I, bool verbose>
+    Solutions<Cube, Move> run(const Solutions<Cube, Move> &previous) const {
         if constexpr (I == sizeof...(Solvers)) {
             return previous;
         } else {
-            const auto& solver = std::get<I>(solvers);
-            auto solutions = solver.solve(previous, max_depth, slackness);
+            auto start = high_resolution_clock::now();
 
-            return run<I + 1>(solutions, max_depth, slackness);
+            const auto& solver = std::get<I>(solvers);
+            auto solutions = solver.solve(previous);
+
+            auto stop = high_resolution_clock::now();
+            auto duration = duration_cast<microseconds>( stop - start);
+            if (verbose) {
+                std::cout << std::fixed << I;
+                std::cout << std::fixed << std::setw(15) << std::setfill(' ') << previous.size();
+                std::cout << std::fixed << std::setw(17) << std::setfill(' ') << solutions.back()->depth;
+                std::cout << std::fixed << std::setw(17) << std::setfill(' ') << duration.count();
+                std::cout << std::endl;
+            }
+            return run<I + 1, verbose>(solutions);
         }
     }
 };
