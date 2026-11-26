@@ -17,12 +17,13 @@ struct Node : public std::enable_shared_from_this<Node<Cube, Move>> {
     unsigned depth;         // The number of moves made to get this state
     bool inverse;           // True if node belongs to inverse tree
     Move last_move;         // The moves which yielded this state
-    unsigned sym;           // Symmetry conjugation index 
+    unsigned sym;           // Symmetry conjugation index
+    unsigned step;          // Step number. Used in multistep solves
 
-    Node() : state{Cube()}, parent{nullptr}, depth{0}, inverse{false}, sym{0} {}
+    Node() : state{Cube()}, parent{nullptr}, depth{0}, inverse{false}, sym{0}, step{0} {}
     Node(const Cube &c, const unsigned &d = 0, sptr p = nullptr,
-         bool inv = false, const Move &move = 0, const unsigned s = 0)
-        : state{c}, depth{d}, parent{p}, inverse{inv}, last_move{move}, sym{s} {}
+         bool inv = false, const Move &move = 0, const unsigned s = 0, const unsigned st = 0)
+        : state{c}, depth{d}, parent{p}, inverse{inv}, last_move{move}, sym{s}, step{st} {}
 
    public:
     bool is_root() const { return (parent == nullptr || depth == 0); }

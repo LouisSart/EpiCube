@@ -25,7 +25,7 @@ struct HTM {
         [F] = F3, [F2] = F2, [F3] = F, [B] = B3, [B2] = B2, [B3] = B};
 };
 
-Sequence<Move> make_sequence(const std::string);
+Sequence<Move> make_sequence(const std::string, const std::string = "");
 };
 
 template<>

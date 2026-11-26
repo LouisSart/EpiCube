@@ -65,6 +65,26 @@ std::ostream &operator<<(std::ostream &os, const Move &move) {
     return os;
 }
 
+Skeleton<Move> make_skeleton(const Node<CubieCube, Move>::sptr node) {
+    Skeleton<Move> ret;
+    auto p = node;
+    unsigned s = node->step;
+    
+    do {
+        Sequence<Move> seq;
+        bool inverse = p->inverse;
+        seq.inv_flag = inverse;
+        while (p->step == s && !p->is_root()) {
+            assert(p->inverse == inverse); // we don't want steps w/ multiple inversions
+            seq.prepend(move_anti_conj(p->last_move, p->sym));
+            p = p->parent;
+        }
+        ret.prepend(seq);
+        s -= 1;
+    } while (!p->is_root());
+    return ret;
+}
+
 const std::vector<Move> allowed_next(const Move m) {
     // Utility function that takes in the last move applied to the current node
     // and returns the set of all moves of different faces
@@ -96,8 +116,9 @@ Move HTM::str_to_move(const std::string& s) {
     return str_map[s];
 }
 
-Sequence<Move> make_sequence(std::string str_in) {
+Sequence<Move> make_sequence(std::string str_in, std::string com) {
     Sequence<Move> ret;
+    ret.comment = com;
 
     if (str_in[0] == '(') {  // Turn on inverse flag if alg starts with '('
         assert(str_in.back() == ')');
@@ -112,6 +133,8 @@ Sequence<Move> make_sequence(std::string str_in) {
     }
     return ret;
 };
+
+
 
 CubieCube::CubieCube(){};
 CubieCube::CubieCube(
@@ -249,7 +272,7 @@ Solutions<CubieCube, Move> expand(CCNode node) {
         next = node->state;
         next.apply(move);
         children.emplace_back(new Node(
-            next, node->depth + 1, node->shared_from_this(), node->inverse, move, node->sym));
+            next, node->depth + 1, node->shared_from_this(), node->inverse, move, node->sym, node->step));
         }
     return children;
 }
@@ -479,6 +502,7 @@ void Sequence<Cube333::Move>::show(const bool show_length, const bool line_break
     }
     if (this->size() > 0) std::cout << "\b";
     if (inv_flag) std::cout << ")";
+    if (comment != "") std::cout << " // " << comment;
     if (show_length) std::cout << " (" << actual_size << ")";
     if (line_break) std::cout << std::endl;
 }
@@ -490,8 +514,17 @@ Sequence<Cube333::Move> Node<Cube333::CubieCube, Cube333::Move>::get_path() cons
     csptr p = this->shared_from_this();
 
     while (!p->is_root()) {
+        assert(p->inverse == inverse); // we don't want paths w/ multiple inversions
         path.prepend(move_anti_conj(p->last_move, p->sym));
         p = p->parent;
     }
     return path;
+}
+
+template<>
+void Skeleton<Cube333::Move>::show() const {
+    for (auto line : (*this)) {
+        line.show();
+    }
+    print("");
 }

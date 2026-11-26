@@ -7,6 +7,7 @@
 #include "../333/move.hpp"
 #include "../333/symmetry.hpp"
 
+
 using namespace Cube333;
 auto no_effect = make_sequence("R U R' F' U2 L' U' L F U2");
 auto Tperm = make_sequence("R U R' U' R' F R2 U' R' U' R U R' F'");
@@ -193,15 +194,21 @@ void test_combinations() {
 
 
 void test_algorithm() {
-    auto alg = make_sequence("(R U R' U' R' F R2 U' R' U' R U R' F')");
+    auto alg = make_sequence("(R U R' U' R' F R2 U' R' U' R U R' F')", "T-perm");
     assert(alg.size() == 14);
     assert(alg.inv_flag == true);
     assert(alg.back() == F3);
+    assert(alg.comment == "T-perm");
+    alg.show();
 
     auto alg2 = Sequence<Move>({R, U, R3, U3, R3, F, R2, U3, R3, U3, R, U, R3, F3});
     assert(alg2.size() == 14);
     assert(alg2.inv_flag == false);
     assert(alg2.back() == F3);
+
+    Skeleton<Move> skel;
+    skel.prepend(make_sequence("B' L D", "222"));
+    skel.push_back({U, R, F});
 }
 
 void test_apply() {
@@ -335,7 +342,7 @@ void test_overloads() {
 }
 
 void test_expansion() {
-    auto make_child = [](const CCNode &node, const Move &m){
+    auto make_child = [](const CCNode &node, const Move &m, const unsigned s){
         auto child = node->state;
         child.apply(m);
             return CCNode{new Node(
@@ -344,16 +351,25 @@ void test_expansion() {
             node->shared_from_this(),
             node->inverse,
             m,
-            node->sym
+            node->sym,
+            s
         )};
     };
 
     auto node = make_root(CubieCube());
     assert(node->get_path().size() == 0);
-    for (Move m : HTM::moves) {node = make_child(node, m);}
+    for (Move m : HTM::moves) {node = make_child(node, m, 0);}
     assert(node->get_path().size() == N_HTM_MOVES);
     print("All HTM moves in a Sequence<Move>:");
     node->get_path().show();
+
+    print("make_skeleton show");
+    for (Move m : HTM::moves) {node = make_child(node, m, 1);}
+    auto skel = make_skeleton(node);
+    skel[0].comment = "HTM";
+    skel[1].inv_flag = true;
+    skel[1].comment = "HTM on inverse";
+    skel.show();
 }
 
 void test_node_symmetry() {

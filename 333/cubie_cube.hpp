@@ -42,6 +42,7 @@ Solutions<CubieCube, Move> expand(CCNode);
 CCNode make_root(const CubieCube &cube,
                 const bool &inverse = false,
                 const unsigned &sym = 0);
+Skeleton<Move> make_skeleton(const Node<CubieCube, Move>::sptr);
 }; // namespace Cube333
 
 // out of namespace declaration and definition
