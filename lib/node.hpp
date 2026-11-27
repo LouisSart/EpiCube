@@ -28,7 +28,7 @@ struct Node : public std::enable_shared_from_this<Node<Cube, Move>> {
    public:
     bool is_root() const { return (parent == nullptr || depth == 0); }
 
-    Sequence<Move> get_path() const; // to be defined elsewhere
+    Sequence<Move> get_path(std::function<bool(csptr)> filter = [](csptr){return true;}, const std::string comment = "") const; // to be defined elsewhere
 
     csptr get_root() const {
         auto p = this->shared_from_this();

@@ -508,14 +508,17 @@ void Sequence<Cube333::Move>::show(const bool show_length, const bool line_break
 }
 
 template<>
-Sequence<Cube333::Move> Node<Cube333::CubieCube, Cube333::Move>::get_path() const {
+Sequence<Cube333::Move> Node<Cube333::CubieCube, Cube333::Move>::get_path(
+    std::function<bool(Node<Cube333::CubieCube, Cube333::Move>::csptr node)> filter, const std::string com) const {
     Sequence<Cube333::Move> path;
-    path.inv_flag = inverse;
+    path.comment = com;
     csptr p = this->shared_from_this();
 
     while (!p->is_root()) {
-        assert(p->inverse == inverse); // we don't want paths w/ multiple inversions
-        path.prepend(move_anti_conj(p->last_move, p->sym));
+        if (filter(p)) {
+            path.inv_flag = p->inverse;
+            path.prepend(move_anti_conj(p->last_move, p->sym));
+        }
         p = p->parent;
     }
     return path;

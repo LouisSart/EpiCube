@@ -362,6 +362,7 @@ void test_expansion() {
     assert(node->get_path().size() == N_HTM_MOVES);
     print("All HTM moves in a Sequence<Move>:");
     node->get_path().show();
+    node->get_path([](auto node){if (node->depth > 5) return true; return false;}, "trimmed path").show(); // filter out moves
 
     print("make_skeleton show");
     for (Move m : HTM::moves) {node = make_child(node, m, 1);}

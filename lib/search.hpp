@@ -145,12 +145,36 @@ struct MultiStep {
     template<bool verbose=true>
     auto solve(const Solutions<Cube, Move> &initial) const {
         if (verbose) {
-            print("Step, root nodes, solutions length, time taken (ms)");
+            print("Step, root nodes, solutions length, time taken (µs)");
         }
         return run<0, verbose>(initial);
     }
 
+    void show(const Solutions<Cube, Move> solutions) const {
+        // Show solutions as skeleton
+        for (auto sol : solutions) {
+            Skeleton<Move> skel;
+            build_skeleton_from<0>(skel, sol);
+            skel.show();
+        }
+    }
+
+    template<unsigned I>
+    Sequence<Move> get_step(const Node<Cube, Move>::csptr node) const {
+        return node->get_path([](Node<Cube, Move>::csptr node){return node->step == I;}, std::get<I>(solvers).label);
+    }
+
 private:
+    template<unsigned I>
+    Skeleton<Move> build_skeleton_from(Skeleton<Move> &ret, const Node<Cube, Move>::csptr sol) const {
+        if constexpr (I == sizeof...(Solvers)) {
+            return ret;
+        } else {
+            ret.push_back(get_step<I>(sol));
+            return build_skeleton_from<I + 1>(ret, sol);
+        }
+    }
+
     template<unsigned I, bool verbose>
     Solutions<Cube, Move> run(const Solutions<Cube, Move> &previous) const {
         if constexpr (I == sizeof...(Solvers)) {
@@ -162,6 +186,7 @@ private:
             auto solutions = solver.solve(previous);
 
             auto stop = high_resolution_clock::now();
+
             auto duration = duration_cast<microseconds>( stop - start);
             if (verbose) {
                 std::cout << std::fixed << I;

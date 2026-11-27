@@ -44,7 +44,3 @@ CCNode make_root(const CubieCube &cube,
                 const unsigned &sym = 0);
 Skeleton<Move> make_skeleton(const Node<CubieCube, Move>::sptr);
 }; // namespace Cube333
-
-// out of namespace declaration and definition
-template<>
-Sequence<Cube333::Move> Node<Cube333::CubieCube, Cube333::Move>::get_path() const;
