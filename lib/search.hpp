@@ -142,7 +142,7 @@ struct MultiStep {
 
     MultiStep(Solvers... s) : solvers{s...}{}
 
-    template<bool verbose=true>
+    template<bool verbose=false>
     auto solve(const Solutions<Cube, Move> &initial) const {
         if (verbose) {
             print("Step, root nodes, solutions length, time taken (µs)");
