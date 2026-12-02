@@ -152,10 +152,11 @@ struct MultiStep {
 
     void show(const Solutions<Cube, Move> solutions) const {
         // Show solutions as skeleton
-        for (auto sol : solutions) {
+        for (unsigned k = 0; k < solutions.size(); ++k) {
             Skeleton<Move> skel;
-            build_skeleton_from<0>(skel, sol);
+            build_skeleton_from<0>(skel, solutions[k]);
             skel.show();
+            if (k + 1 != solutions.size()) print("");
         }
     }
 

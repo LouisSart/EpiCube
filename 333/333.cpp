@@ -529,5 +529,4 @@ void Skeleton<Cube333::Move>::show() const {
     for (auto line : (*this)) {
         line.show();
     }
-    print("");
 }
