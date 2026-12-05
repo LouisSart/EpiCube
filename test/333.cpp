@@ -371,6 +371,9 @@ void test_expansion() {
     skel[1].inv_flag = true;
     skel[1].comment = "HTM on inverse";
     skel.show();
+
+    node = node->expand(HTM::moves)[5];
+    node->get_path();
 }
 
 void test_node_symmetry() {
