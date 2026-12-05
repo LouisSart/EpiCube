@@ -6,7 +6,7 @@
 #include "cubie.hpp"
 #include "move.hpp"
 
-namespace Cube333{
+namespace cube333{
 struct CubieCube {
     Permutation<NC> cp;
     Orientation<NC, 3> co;
@@ -42,7 +42,7 @@ CCNode make_root(const CubieCube &cube,
                 const bool &inverse = false,
                 const unsigned &sym = 0);
 Skeleton<Move> make_skeleton(const Node<CubieCube, Move>::sptr);
-}; // namespace Cube333
+}; // namespace cube333
 
 template<>
-std::vector<Cube333::CCNode> Node<Cube333::CubieCube, Cube333::Move>::expand(const std::vector<Cube333::Move>& moves) const;
+std::vector<cube333::CCNode> Node<cube333::CubieCube, cube333::Move>::expand(const std::vector<cube333::Move>& moves) const;

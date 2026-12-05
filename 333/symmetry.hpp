@@ -7,7 +7,7 @@
 #include "move.hpp"  // Move type
 #include "../lib/utils.hpp"  // print
 
-namespace Cube333 {
+namespace cube333 {
 
 constexpr unsigned N_SURF = 3;
 constexpr unsigned N_Y = 4;
@@ -24,4 +24,4 @@ Sequence<Move> symmetrize(const Sequence<Move> &, const unsigned &);
 Sequence<Move> anti_symmetrize(const Sequence<Move> &, const unsigned &);
 unsigned sym_combine(const unsigned &, const unsigned &);
 
-}; // namespace Cube333
+}; // namespace cube333

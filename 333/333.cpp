@@ -4,7 +4,7 @@
 #include "defs.hpp"
 #include "symmetry.hpp"
 
-namespace Cube333 {
+namespace cube333 {
 
 std::ostream &operator<<(std::ostream &os, const Corner &c) {
     switch (c) {
@@ -482,11 +482,11 @@ CubieCube CubieCube::get_conjugate(const unsigned &c) const {
 }; // namespace Cube 333
 
 template<>
-void Sequence<Cube333::Move>::show(const bool show_length, const bool line_break) const {
+void Sequence<cube333::Move>::show(const bool show_length, const bool line_break) const {
     unsigned actual_size = 0;
     if (inv_flag) std::cout << "(";
     for (const auto m : *this) {
-        if (m != Cube333::Move::NONE) {
+        if (m != cube333::Move::NONE) {
             std::cout << m << " ";
             ++actual_size;
         }
@@ -499,11 +499,11 @@ void Sequence<Cube333::Move>::show(const bool show_length, const bool line_break
 }
 
 template<>
-std::vector<Cube333::CCNode> Node<Cube333::CubieCube, Cube333::Move>::expand(const std::vector<Cube333::Move>& moves) const {
-    // default expansion function for Cube333::CubieCube
+std::vector<cube333::CCNode> Node<cube333::CubieCube, cube333::Move>::expand(const std::vector<cube333::Move>& moves) const {
+    // default expansion function for cube333::CubieCube
 
-    Solutions<Cube333::CubieCube, Cube333::Move> children;
-    Cube333::CubieCube next;
+    Solutions<cube333::CubieCube, cube333::Move> children;
+    cube333::CubieCube next;
     for (auto &&move : moves) {
         if (is_allowed_after(last_move, move)){
             next = state;
@@ -516,9 +516,9 @@ std::vector<Cube333::CCNode> Node<Cube333::CubieCube, Cube333::Move>::expand(con
 }
 
 template<>
-Sequence<Cube333::Move> Node<Cube333::CubieCube, Cube333::Move>::get_path(
-    std::function<bool(Node<Cube333::CubieCube, Cube333::Move>::sptr node)> filter, const std::string com) const {
-    Sequence<Cube333::Move> path;
+Sequence<cube333::Move> Node<cube333::CubieCube, cube333::Move>::get_path(
+    std::function<bool(Node<cube333::CubieCube, cube333::Move>::sptr node)> filter, const std::string com) const {
+    Sequence<cube333::Move> path;
     path.comment = com;
     sptr p = this->shared_from_this();
 
@@ -533,7 +533,7 @@ Sequence<Cube333::Move> Node<Cube333::CubieCube, Cube333::Move>::get_path(
 }
 
 template<>
-void Skeleton<Cube333::Move>::show() const {
+void Skeleton<cube333::Move>::show() const {
     for (auto line : (*this)) {
         line.show();
     }

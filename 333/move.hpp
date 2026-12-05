@@ -5,7 +5,7 @@
 #include <cassert>
 #include "../lib/move.hpp"
 
-namespace Cube333 {
+namespace cube333 {
 
 enum Move { U, U2, U3, D, D2, D3, R, R2, R3, L, L2, L3, F, F2, F3, B, B2, B3, NONE };
 std::ostream &operator<<(std::ostream &, const Move &);
@@ -27,4 +27,4 @@ Sequence<Move> make_sequence(const std::string, const std::string = "");
 };
 
 template<>
-void Sequence<Cube333::Move>::show(const bool, const bool) const;
+void Sequence<cube333::Move>::show(const bool, const bool) const;

@@ -5,7 +5,7 @@
 // orientations for corners and edges when applying
 // elementary moves and rotations
 
-namespace Cube333 {
+namespace cube333 {
 
 // CORNERS : permutations
 static constexpr Permutation<NC> SURF_cp {DRF, URF, ULF, DLF, DRB, URB, ULB, DLB};

@@ -8,7 +8,7 @@
 #include "../333/symmetry.hpp"
 
 
-using namespace Cube333;
+using namespace cube333;
 auto no_effect = make_sequence("R U R' F' U2 L' U' L F U2");
 auto Tperm = make_sequence("R U R' U' R' F R2 U' R' U' R U R' F'");
 auto corner_3_cycle = make_sequence("R U R' D R U' R' D'");
