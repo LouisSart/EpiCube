@@ -9,8 +9,7 @@
 
 template <typename Cube, typename Move>
 struct Node : public std::enable_shared_from_this<Node<Cube, Move>> {
-    using sptr = std::shared_ptr<Node<Cube, Move>>;
-    using csptr = std::shared_ptr<Node<Cube, Move> const>;
+    using sptr = std::shared_ptr<Node<Cube, Move> const>;
 
     Cube state;             // The cube state this node corresponds to
     sptr parent;            // The shared_ptr to the parent
@@ -28,9 +27,10 @@ struct Node : public std::enable_shared_from_this<Node<Cube, Move>> {
    public:
     bool is_root() const { return (parent == nullptr || depth == 0); }
 
-    Sequence<Move> get_path(std::function<bool(csptr)> filter = [](csptr){return true;}, const std::string comment = "") const; // to be defined elsewhere
+    Sequence<Move> get_path(std::function<bool(sptr)> filter = [](sptr){return true;}, const std::string comment = "") const; // to be defined elsewhere
+    std::vector<sptr> expand(const std::vector<Move>& moves) const; // define elsewhere
 
-    csptr get_root() const {
+    sptr get_root() const {
         auto p = this->shared_from_this();
         while (p->parent != nullptr) {
             p = p->parent;

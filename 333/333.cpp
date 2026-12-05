@@ -85,24 +85,30 @@ Skeleton<Move> make_skeleton(const Node<CubieCube, Move>::sptr node) {
     return ret;
 }
 
-const std::vector<Move> allowed_next(const Move m) {
+const bool is_allowed_after(const Move m1, const Move m2) {
     // Utility function that takes in the last move applied to the current node
     // and returns the set of all moves of different faces
-    switch (m) {
+    switch (m1) {
         case U ... U3:
-            return {D, D2, D3, R,  R2, R3, L, L2, L3, F, F2, F3, B, B2, B3};
+            if (m2 == U || m2 == U2 || m2 == U3) return false;
+            else return true;
         case D ... D3:
-            return {R, R2, R3, L, L2, L3, F, F2, F3, B, B2, B3};
+            if (m2 == U || m2 == U2 || m2 == U3 || m2 == D || m2 == D2 || m2 == D3) return false;
+            else return true;
         case R ... R3:
-            return {U, U2, U3, D,  D2, D3, L, L2, L3, F,  F2, F3, B,  B2, B3};
+            if (m2 == R || m2 == R2 || m2 == R3) return false;
+            else return true;
         case L ... L3:
-            return {U, U2, U3, D, D2, D3, F, F2, F3, B, B2, B3};
+            if (m2 == R || m2 == R2 || m2 == R3 || m2 == L || m2 == L2 || m2 == L3) return false;
+            else return true;
         case F ... F3:
-            return {U, U2, U3, D,  D2, D3, R, R2, R3, L,  L2, L3, B,  B2, B3};
+            if (m2 == F || m2 == F2 || m2 == F3) return false;
+            else return true;
         case B ... B3:
-            return {U, U2, U3, D, D2, D3, R, R2, R3, L, L2, L3};
+            if (m2 == F || m2 == F2 || m2 == F3 || m2 == B || m2 == B2 || m2 == B3) return false;
+            else return true;
         default:
-            return {U, U2, U3, D, D2, D3, R, R2, R3, L, L2, L3, F, F2, F3, B, B2, B3};
+            return true;
     }
 }
 
@@ -262,21 +268,6 @@ CCNode make_root(const CubieCube &cube,
         new Node(cube, 0, CCNode{nullptr}, inverse, NONE, sym));
 }
 
-
-Solutions<CubieCube, Move> expand(CCNode node) {
-    // default expansion function for CubieCube
-    auto directions = allowed_next((Move)(node->last_move));
-    Solutions<CubieCube, Move> children;
-    CubieCube next;
-    for (auto &&move : directions) {
-        next = node->state;
-        next.apply(move);
-        children.emplace_back(new Node(
-            next, node->depth + 1, node->shared_from_this(), node->inverse, move, node->sym, node->step));
-        }
-    return children;
-}
-
 // SYMMETRY INDEX
 unsigned symmetry_index(const unsigned c_surf, const unsigned c_y,
                         const unsigned c_z2, const unsigned c_lr) {
@@ -316,7 +307,7 @@ std::tuple<unsigned, unsigned, unsigned, unsigned> symmetry_index_to_num(const u
 }
 
 auto get_move_permutation(const unsigned &sym_index) {
-    Permutation<N_HTM_MOVES> ret = {U, U2, U3, D, D2, D3, R, R2, R3,
+    Permutation<HTM::N_MOVES> ret = {U, U2, U3, D, D2, D3, R, R2, R3,
                                          L, L2, L3, F, F2, F3, B, B2, B3};
     auto [c_surf, c_y, c_z2, c_lr] = symmetry_index_to_num(sym_index);
 
@@ -338,32 +329,32 @@ auto get_move_permutation(const unsigned &sym_index) {
 
 Move move_conj(const Move &m, const unsigned &s) {
     static auto move_conj_table = [] {
-        std::array<Move, N_SYM * N_HTM_MOVES> ret;
+        std::array<Move, N_SYM * HTM::N_MOVES> ret;
         for (unsigned s = 0; s < N_SYM; ++s) {
             for (Move m : HTM::moves) {
                 auto move_perm = get_move_permutation(s);
-                ret[s * N_HTM_MOVES + m] = (Move)move_perm[m];
+                ret[s * HTM::N_MOVES + m] = (Move)move_perm[m];
             }
         }
         return ret;
     }();
     if (m >= Move::NONE) return Move::NONE;
-    return move_conj_table[s * N_HTM_MOVES + m];
+    return move_conj_table[s * HTM::N_MOVES + m];
 }
 
 Move move_anti_conj(const Move &m, const unsigned &s) {
     static auto move_anti_conj_table = [] {
-        std::array<Move, N_SYM * N_HTM_MOVES> ret;
+        std::array<Move, N_SYM * HTM::N_MOVES> ret;
         for (unsigned s = 0; s < N_SYM; ++s) {
             for (Move m : HTM::moves) {
                 auto move_perm = get_move_permutation(s);
-                ret[s * N_HTM_MOVES + (Move)move_perm[m]] = m;
+                ret[s * HTM::N_MOVES + (Move)move_perm[m]] = m;
             }
         }
         return ret;
     }();
     if (m >= Move::NONE) return Move::NONE;
-    return move_anti_conj_table[s * N_HTM_MOVES + m];
+    return move_anti_conj_table[s * HTM::N_MOVES + m];
 }
 
 Sequence<Move> symmetrize(const Sequence<Move> &alg, const unsigned &sym_index) {
@@ -508,11 +499,28 @@ void Sequence<Cube333::Move>::show(const bool show_length, const bool line_break
 }
 
 template<>
+std::vector<Cube333::CCNode> Node<Cube333::CubieCube, Cube333::Move>::expand(const std::vector<Cube333::Move>& moves) const {
+    // default expansion function for Cube333::CubieCube
+
+    Solutions<Cube333::CubieCube, Cube333::Move> children;
+    Cube333::CubieCube next;
+    for (auto &&move : moves) {
+        if (is_allowed_after(last_move, move)){
+            next = state;
+            next.apply(move);
+            children.emplace_back(new Node(
+                next, depth + 1, this->shared_from_this(), inverse, move, sym, step));
+            }
+        }
+    return children;
+}
+
+template<>
 Sequence<Cube333::Move> Node<Cube333::CubieCube, Cube333::Move>::get_path(
-    std::function<bool(Node<Cube333::CubieCube, Cube333::Move>::csptr node)> filter, const std::string com) const {
+    std::function<bool(Node<Cube333::CubieCube, Cube333::Move>::sptr node)> filter, const std::string com) const {
     Sequence<Cube333::Move> path;
     path.comment = com;
-    csptr p = this->shared_from_this();
+    sptr p = this->shared_from_this();
 
     while (!p->is_root()) {
         if (filter(p)) {

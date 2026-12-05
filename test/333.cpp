@@ -224,7 +224,7 @@ void test_apply() {
 
 void test_move_table() {
     constexpr unsigned N = factorial(NC);
-    MoveTable<N, N_HTM_MOVES> move_table;
+    MoveTable<N, HTM::N_MOVES> move_table;
 
     auto index = [](const CubieCube &cc) { return cc.cp.index(); };
     auto from_index = [](const unsigned &c, CubieCube& cc) {
@@ -243,14 +243,14 @@ void test_move_table() {
         assert(c == index(cc));
     }
 
-    MoveTable<N, N_HTM_MOVES> loaded_move_table;
+    MoveTable<N, HTM::N_MOVES> loaded_move_table;
     assert(loaded_move_table.load("obj/mtable"));
 
     // Check that the loaded table is the same as the original
     for (unsigned c = 0; c < N; ++c) {
         for (Move m : HTM::moves) {
-            assert(move_table.table[c * N_HTM_MOVES + m] ==
-                   loaded_move_table.table[c * N_HTM_MOVES + m]);
+            assert(move_table.table[c * HTM::N_MOVES + m] ==
+                   loaded_move_table.table[c * HTM::N_MOVES + m]);
         }
     }
 }
@@ -324,7 +324,7 @@ void test_overloads() {
             {root, root_inverse},
             [](const CubieCube& cc){return 0;},
             [](const CubieCube &cube) { return cube.is_solved(); },
-            expand
+            HTM::moves
         );
 
     for (auto sol : solutions) {
@@ -337,7 +337,7 @@ void test_overloads() {
             root,
             [](const CubieCube& cc){return 0;},
             [](const CubieCube &cube) { return cube.is_solved(); },
-            expand
+            HTM::moves
         );
 }
 
@@ -359,7 +359,7 @@ void test_expansion() {
     auto node = make_root(CubieCube());
     assert(node->get_path().size() == 0);
     for (Move m : HTM::moves) {node = make_child(node, m, 0);}
-    assert(node->get_path().size() == N_HTM_MOVES);
+    assert(node->get_path().size() == HTM::N_MOVES);
     print("All HTM moves in a Sequence<Move>:");
     node->get_path().show();
     node->get_path([](auto node){if (node->depth > 5) return true; return false;}, "trimmed path").show(); // filter out moves
@@ -385,7 +385,7 @@ void test_node_symmetry() {
     auto solutions = IDAstar<false, CubieCube, Move>( // EO solver with no pruning
         {root_fb, root_lr, root_ud}, [](const CubieCube& cc){return 0;},
         [](const CubieCube& cc){return cc.eo.index(true) == 0;},
-        expand
+        HTM::moves
     );
 
     solutions.show();

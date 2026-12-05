@@ -38,9 +38,11 @@ using CCNode = Node<CubieCube, Move>::sptr;
 bool operator==(const CubieCube &, const CubieCube &);
 CubieCube operator*(const CubieCube &, const CubieCube &);
 CubieCube operator^(const CubieCube &, const CubieCube &);
-Solutions<CubieCube, Move> expand(CCNode);
 CCNode make_root(const CubieCube &cube,
                 const bool &inverse = false,
                 const unsigned &sym = 0);
 Skeleton<Move> make_skeleton(const Node<CubieCube, Move>::sptr);
 }; // namespace Cube333
+
+template<>
+std::vector<Cube333::CCNode> Node<Cube333::CubieCube, Cube333::Move>::expand(const std::vector<Cube333::Move>& moves) const;

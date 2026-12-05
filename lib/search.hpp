@@ -33,7 +33,7 @@ template <bool verbose = false, typename Cube, typename Move>
 Solutions<Cube, Move> depth_first_search(Solutions<Cube, Move> queue,
                                       std::function<unsigned(const Cube&)> estimate,
                                       std::function<bool(const Cube&)> is_solved,
-                                      std::function<Solutions<Cube, Move>(typename Node<Cube, Move>::sptr)> expand,
+                                      const std::vector<Move>& moves,
                                       const unsigned max_depth = 4) {
     // Main implementation starting from any number of root states
     Solutions<Cube, Move> solutions;
@@ -50,7 +50,7 @@ Solutions<Cube, Move> depth_first_search(Solutions<Cube, Move> queue,
             queue.pop_back();
             hope = node->depth + estimate(node->state);
             if (hope <= max_depth) {
-                auto children = expand(node);
+                auto children = node->expand(moves);
                 for (auto &&child : children) {
                     queue.push_back(child);
                 }
@@ -69,18 +69,18 @@ template <bool verbose = false, typename Cube, typename Move>
 Solutions<Cube, Move> depth_first_search(const typename Node<Cube, Move>::sptr root,
                                       std::function<unsigned(const Cube&)> estimate,
                                       std::function<bool(const Cube&)> is_solved,
-                                      std::function<Solutions<Cube, Move>(typename Node<Cube, Move>::sptr)> expand,
+                                      const std::vector<Move>& moves,
                                       const unsigned max_depth = 4) {
     // Overload for solving a single starting position
     Solutions<Cube, Move> queue({root});
     return depth_first_search<verbose>(queue, estimate, is_solved,
-                                       expand, max_depth);
+                                       moves, max_depth);
 }
 
 template <bool verbose = false, typename Cube, typename Move>
 Solutions<Cube, Move> IDAstar(Solutions<Cube, Move> roots,
                            std::function<unsigned(const Cube&)> estimate, std::function<bool(const Cube&)> is_solved,
-                           std::function<Solutions<Cube, Move>(typename Node<Cube, Move>::sptr)> expand,
+                           const std::vector<Move>& moves,
                            const unsigned max_depth = 20,
                            const unsigned slackness = 0) {
     // Main implementation, starting from any number of root nodes
@@ -96,7 +96,7 @@ Solutions<Cube, Move> IDAstar(Solutions<Cube, Move> roots,
             std::cout << "Searching at depth " << search_depth << std::endl;
         }
         solutions = depth_first_search<verbose>(
-            roots, estimate, is_solved, expand, search_depth);
+            roots, estimate, is_solved, moves, search_depth);
         search_depth = solutions.best_hope;
     }
     if constexpr (verbose) {
@@ -114,7 +114,7 @@ Solutions<Cube, Move> IDAstar(Solutions<Cube, Move> roots,
         if (verbose)
             std::cout << "Searching at depth " << search_depth << std::endl;
         solutions = depth_first_search<verbose>(
-            roots, estimate, is_solved, expand, search_depth);
+            roots, estimate, is_solved, moves, search_depth);
     }
     if constexpr (verbose) {
         if (solutions.size() == 0) {
@@ -127,12 +127,12 @@ Solutions<Cube, Move> IDAstar(Solutions<Cube, Move> roots,
 template <bool verbose = false, typename Cube, typename Move>
 Solutions<Cube, Move> IDAstar(const typename Node<Cube, Move>::sptr root,
                            std::function<unsigned(const Cube&)> estimate, std::function<bool(const Cube&)> is_solved,
-                           std::function<Solutions<Cube, Move>(typename Node<Cube, Move>::sptr)> expand,
+                           const std::vector<Move>& moves,
                            const unsigned max_depth = 20,
                            const unsigned slackness = 0) {
     // Overload for solving a single starting position
     Solutions<Cube, Move> queue{root};
-    return IDAstar<verbose>(queue, estimate, is_solved, expand,
+    return IDAstar<verbose>(queue, estimate, is_solved, moves,
                             max_depth, slackness);
 }
 
@@ -161,13 +161,13 @@ struct MultiStep {
     }
 
     template<unsigned I>
-    Sequence<Move> get_step(const Node<Cube, Move>::csptr node) const {
-        return node->get_path([](Node<Cube, Move>::csptr node){return node->step == I;}, std::get<I>(solvers).label);
+    Sequence<Move> get_step(const Node<Cube, Move>::sptr node) const {
+        return node->get_path([](Node<Cube, Move>::sptr node){return node->step == I;}, std::get<I>(solvers).label);
     }
 
 private:
     template<unsigned I>
-    Skeleton<Move> build_skeleton_from(Skeleton<Move> &ret, const Node<Cube, Move>::csptr sol) const {
+    Skeleton<Move> build_skeleton_from(Skeleton<Move> &ret, const Node<Cube, Move>::sptr sol) const {
         if constexpr (I == sizeof...(Solvers)) {
             return ret;
         } else {
@@ -226,7 +226,7 @@ void generate_left_coset_table(std::function<unsigned(const Cube&)> index, std::
 }
 
 template<typename Cube, typename Move>
-void BFS_traversal(std::function<void(const typename Node<Cube, Move>::sptr)> process, std::function<bool(const typename Node<Cube, Move>::sptr)> is_visited, const auto &expand) {
+void BFS_traversal(std::function<void(const typename Node<Cube, Move>::sptr)> process, std::function<bool(const typename Node<Cube, Move>::sptr)> is_visited, const std::vector<Move>& moves) {
     // BFS graph traversal for object type 'Cube' and connections generated by 'moves'
     // the process 'function' will be applied if the 'is_visited' fonction returns false
     std::deque queue{make_root(Cube())};
@@ -235,7 +235,7 @@ void BFS_traversal(std::function<void(const typename Node<Cube, Move>::sptr)> pr
         auto node = queue.back();
         if (!is_visited(node)){
             process(node);
-            for (auto child : expand(node)) {
+            for (auto child : node->expand(moves)) {
                 queue.push_front(child);
             }
         }
