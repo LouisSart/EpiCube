@@ -194,6 +194,13 @@ void test_combinations() {
 
 
 void test_algorithm() {
+    try {
+        auto alg = make_sequence("U D' R2 F B' L2 z");
+    } catch (std::invalid_argument e) { print("Exception caught:", e.what()); }
+    try {
+        auto alg = make_sequence("(U D' R2 F B') L2");
+    } catch (std::invalid_argument e) { print("Exception caught:", e.what()); }
+
     auto alg = make_sequence("(R U R' U' R' F R2 U' R' U' R U R' F')", "T-perm");
     assert(alg.size() == 14);
     assert(alg.inv_flag == true);

@@ -6,20 +6,25 @@
 
 template<typename Move>
 struct Sequence : std::vector<Move> {
-    bool inv_flag = 0;
+    bool inv_flag = 0; // CHECKME this should be removed at some point
+    std::vector<bool> inverse_flags;
     std::string comment = "";
 
     Sequence() {};
 
     template<typename... Args> requires (std::same_as<Args, Move> && ...) // Only use this with parameter packs of type 'Move'
-    Sequence(Args... args) : std::vector<Move>{{ args... }} {} // Constructeur par brace-enclosed
+    Sequence(Args... args) : std::vector<Move>{{ args... }} {
+        inverse_flags.resize(sizeof...(args));
+        std::fill(inverse_flags.begin(), inverse_flags.end(), 0);
+    } // Constructeur par brace-enclosed
     
     void show(const bool show_length=true, const bool line_break=true) const;
-    void prepend(const Move &m){
+    void prepend(const Move &m, const bool inverse = false){
         this->insert(this->begin(), m);
+        inverse_flags.insert(inverse_flags.begin(), inverse);
     }
-    void prepend(const unsigned &m){
-        this->insert(this->begin(), static_cast<Move>(m));
+    void prepend(const unsigned &m, const bool inverse = false){
+        this->prepend(static_cast<Move>(m), inverse);
     }
 };
 

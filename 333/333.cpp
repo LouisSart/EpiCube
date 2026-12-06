@@ -1,5 +1,6 @@
 #include <iostream>       // std::cout << Move
 #include <sstream>        // std::isstream
+#include <regex>          // parsing input in make_sequence
 #include "cubie_cube.hpp"
 #include "defs.hpp"
 #include "symmetry.hpp"
@@ -123,20 +124,34 @@ Move HTM::str_to_move(const std::string& s) {
 }
 
 Sequence<Move> make_sequence(std::string str_in, std::string com) {
+    static const std::regex moves_regex(
+        R"(\s*([UDRLFB][2']?)\s*)",
+        std::regex_constants::ECMAScript | std::regex_constants::optimize
+    );
+
+    static std::vector<char> allowed {' ', '(', ')', '\'', '2', 'U', 'D', 'R', 'L', 'F', 'B'};
+    for (const char &c : str_in) {
+        auto t = std::find(allowed.begin(), allowed.end(), c);
+        if (t == allowed.end()) throw std::invalid_argument("Unknown move found in input string");
+    }
+
+    // OLD CODE
     Sequence<Move> ret;
     ret.comment = com;
-
     if (str_in[0] == '(') {  // Turn on inverse flag if alg starts with '('
-        assert(str_in.back() == ')');
+        if (str_in.back() != ')') throw std::invalid_argument("Input moves should be entirely on inverse or normal");
         ret.inv_flag = true;
         str_in = std::string(str_in.begin() + 1, str_in.end() - 1);
     }
 
-    std::istringstream f(str_in);
-    std::string s;    
-    while (std::getline(f, s, ' ')) {
-        ret.push_back(HTM::str_to_move(s));
+    auto moves_begin = std::sregex_iterator(str_in.begin(), str_in.end(), moves_regex);
+    auto moves_end = std::sregex_iterator();
+    for (std::sregex_iterator i = moves_begin; i != moves_end; ++i)
+    {
+        std::smatch match = *i;
+        ret.push_back(HTM::str_to_move(match.str(1)));
     }
+
     return ret;
 };
 
