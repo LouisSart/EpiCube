@@ -134,7 +134,7 @@ void check_nested_brackets(const std::string scramble) {
             inside = true;
         } else if (scramble[i] == ')') {
             if (!inside) {
-                throw std::invalid_argument("Missing closing parenthesis");
+                throw std::invalid_argument("Extra closing parenthesis");
             }
 
             inside = false;
