@@ -123,33 +123,82 @@ Move HTM::str_to_move(const std::string& s) {
     return str_map[s];
 }
 
+void check_nested_brackets(const std::string scramble) {
+    bool inside = false;
+    for (std::size_t i = 0; i < scramble.size(); ++i) {
+        if (scramble[i] == '(') {
+            if (inside) {
+                throw std::invalid_argument("Nested parentheses");
+            }
+
+            inside = true;
+        } else if (scramble[i] == ')') {
+            if (!inside) {
+                throw std::invalid_argument("Missing closing parenthesis");
+            }
+
+            inside = false;
+        }
+    }
+
+    if (inside) {
+        throw std::invalid_argument("Missing closing parenthesis");
+    }
+}
+
 Sequence<Move> make_sequence(std::string str_in, std::string com) {
-    static const std::regex moves_regex(
-        R"(\s*([UDRLFB][2']?)\s*)",
-        std::regex_constants::ECMAScript | std::regex_constants::optimize
-    );
+    try {check_nested_brackets(str_in);}
+    catch (std::invalid_argument e) {throw e;}
 
     static std::vector<char> allowed {' ', '(', ')', '\'', '2', 'U', 'D', 'R', 'L', 'F', 'B'};
     for (const char &c : str_in) {
         auto t = std::find(allowed.begin(), allowed.end(), c);
-        if (t == allowed.end()) throw std::invalid_argument("Unknown move found in input string");
+        if (t == allowed.end()) throw std::invalid_argument("Unknown character found in input string");
     }
 
-    // OLD CODE
+    static const std::regex moves_regex( // matches Singmaster notation for a single move in HTM
+        R"(([UDRLFB][2']?))",
+        std::regex_constants::ECMAScript | std::regex_constants::optimize
+    );
+
+    static const std::regex inverse_regex( // matches anything that is between parentheses (except parentheses)
+        R"(\(([^(\(\()]*)\))",
+        std::regex_constants::ECMAScript | std::regex_constants::optimize
+    );
+
+    static const std::regex normal_regex( // matches anything that is between parentheses (except parentheses)
+        R"(([^(\(\()]+)(\(|$))",
+        std::regex_constants::ECMAScript | std::regex_constants::optimize
+    );
+
     Sequence<Move> ret;
     ret.comment = com;
-    if (str_in[0] == '(') {  // Turn on inverse flag if alg starts with '('
-        if (str_in.back() != ')') throw std::invalid_argument("Input moves should be entirely on inverse or normal");
-        ret.inv_flag = true;
-        str_in = std::string(str_in.begin() + 1, str_in.end() - 1);
+
+    // ADD MOVES ON INVERSE
+    auto inverse_part_begin = std::sregex_iterator(str_in.begin(), str_in.end(), inverse_regex);
+    auto regex_end = std::sregex_iterator();
+
+    for (std::sregex_iterator ii = inverse_part_begin; ii != regex_end; ++ii){
+
+        std::string inverse_moves = (*ii).str(1);
+        auto moves_begin = std::sregex_iterator(inverse_moves.begin(), inverse_moves.end(), moves_regex);
+        for (std::sregex_iterator mi = moves_begin; mi != regex_end; ++mi) {
+            std::smatch match = *mi;
+            ret.append(HTM::str_to_move(match.str(1)), true);
+        }
     }
 
-    auto moves_begin = std::sregex_iterator(str_in.begin(), str_in.end(), moves_regex);
-    auto moves_end = std::sregex_iterator();
-    for (std::sregex_iterator i = moves_begin; i != moves_end; ++i)
-    {
-        std::smatch match = *i;
-        ret.push_back(HTM::str_to_move(match.str(1)));
+    // ADD MOVES ON NORMAL
+    auto normal_part_begin = std::sregex_iterator(str_in.begin(), str_in.end(), normal_regex);
+    for (std::sregex_iterator ii = normal_part_begin; ii != regex_end; ++ii){
+
+        std::string normal_moves = (*ii).str(1);
+        auto moves_begin = std::sregex_iterator(normal_moves.begin(), normal_moves.end(), moves_regex);
+
+        for (std::sregex_iterator mi = moves_begin; mi != regex_end; ++mi) {
+            std::smatch match = *mi;
+            ret.append(HTM::str_to_move(match.str(1)), false);
+        }
     }
 
     return ret;
