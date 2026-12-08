@@ -26,6 +26,13 @@ struct Sequence : std::vector<Move> {
     void prepend(const unsigned &m, const bool inverse = false){
         this->prepend(static_cast<Move>(m), inverse);
     }
+    void append(const Move &m, const bool inverse = false){
+        this->push_back(m);
+        inverse_flags.push_back(inverse);
+    }
+    void append(const unsigned &m, const bool inverse = false){
+        this->append(static_cast<Move>(m), inverse);
+    }
 };
 
 template<typename Move>
