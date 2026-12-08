@@ -25,6 +25,3 @@ static constexpr Move inverse[N_MOVES]{
 
 Sequence<Move> make_sequence(const std::string, const std::string = "");
 };
-
-template<>
-void Sequence<cube333::Move>::show(const bool, const bool) const;

@@ -18,7 +18,11 @@ struct Sequence : std::vector<Move> {
         std::fill(inverse_flags.begin(), inverse_flags.end(), 0);
     } // Constructeur par brace-enclosed
     
-    void show(const bool show_length=true, const bool line_break=true) const;
+    std::string to_string(const bool show_length=true) const;
+    void show(const bool show_length=true, const bool line_break=true) const {
+        std::cout << to_string(show_length);
+        if (line_break) std::cout << std::endl;
+    };
     void prepend(const Move &m, const bool inverse = false){
         this->insert(this->begin(), m);
         inverse_flags.insert(inverse_flags.begin(), inverse);

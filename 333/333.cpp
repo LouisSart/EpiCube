@@ -119,7 +119,7 @@ Move HTM::str_to_move(const std::string& s) {
         {"R", R}, {"R2", R2}, {"R'", R3}, {"L", L}, {"L2", L2}, {"L'", L3},
         {"F", F}, {"F2", F2}, {"F'", F3}, {"B", B}, {"B2", B2}, {"B'", B3}
     };
-    assert(str_map.contains(s));
+    if (not str_map.contains(s)) throw std::invalid_argument("Unknown character found in input string");
     return str_map[s];
 }
 
@@ -149,12 +149,6 @@ void check_nested_brackets(const std::string scramble) {
 Sequence<Move> make_sequence(std::string str_in, std::string com) {
     try {check_nested_brackets(str_in);}
     catch (std::invalid_argument e) {throw e;}
-
-    static std::vector<char> allowed {' ', '(', ')', '\'', '2', 'U', 'D', 'R', 'L', 'F', 'B'};
-    for (const char &c : str_in) {
-        auto t = std::find(allowed.begin(), allowed.end(), c);
-        if (t == allowed.end()) throw std::invalid_argument("Unknown character found in input string");
-    }
 
     static const std::regex moves_regex( // matches Singmaster notation for a single move in HTM
         R"(([UDRLFB][2']?))",
@@ -546,20 +540,34 @@ CubieCube CubieCube::get_conjugate(const unsigned &c) const {
 }; // namespace Cube 333
 
 template<>
-void Sequence<cube333::Move>::show(const bool show_length, const bool line_break) const {
+std::string Sequence<cube333::Move>::to_string(const bool show_length) const {
+    static std::string move2str[cube333::HTM::N_MOVES + 1] {
+        "U", "U2", "U'", "D", "D2", "D'", "R", "R2", "R'", "L", "L2", "L'", "F", "F2", "F'", "B", "B2", "B'", ""};
     unsigned actual_size = 0;
-    if (inv_flag) std::cout << "(";
-    for (const auto m : *this) {
+    bool inside = false, inv = false;
+    std::string ret;
+    for (unsigned k = 0; k < this->size(); ++k) {
+        cube333::Move m = (*this)[k];
+        inv = inverse_flags[k];
         if (m != cube333::Move::NONE) {
-            std::cout << m << " ";
+            if (not inside and inv) {
+                ret.append("(");
+                inside = true;
+            }
+            if (inside and !inv) {
+                ret.pop_back();
+                ret.append(") ");
+                inside = false;
+            }
+            ret.append(move2str[m] + " ");
             ++actual_size;
         }
     }
-    if (this->size() > 0) std::cout << "\b";
-    if (inv_flag) std::cout << ")";
-    if (comment != "") std::cout << " // " << comment;
-    if (show_length) std::cout << " (" << actual_size << ")";
-    if (line_break) std::cout << std::endl;
+    if (this->size() > 0) ret.pop_back();
+    if (inside) ret.append(")");
+    if (comment != "") ret.append(" // " + comment);
+    if (show_length) ret.append(" (" + std::to_string(actual_size) + ")");
+    return ret;
 }
 
 template<>

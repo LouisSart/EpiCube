@@ -196,22 +196,38 @@ void test_combinations() {
 void test_algorithm() {
     try {
         auto alg = make_sequence("U D' R2 F B' L2 z");
-    } catch (std::invalid_argument e) { print("Exception caught:", e.what()); }
+    } catch (std::invalid_argument e) { assert(std::string(e.what()).compare("Unknown character found in input string") == 0); }
+
     try {
-        auto alg = make_sequence("(U D' R2 F B') L2");
-    } catch (std::invalid_argument e) { print("Exception caught:", e.what()); }
+        auto alg = make_sequence("(U D' R2() F B') L2");
+    } catch (std::invalid_argument e) { assert(std::string(e.what()).compare("Nested parentheses") == 0); }
+
+    try {
+        auto alg = make_sequence("(U D' R2 F B' L2");
+    } catch (std::invalid_argument e) { assert(std::string(e.what()).compare("Missing closing parenthesis") == 0); }
+
+    try {
+        auto alg = make_sequence("(U D' R2 F)) B' L2");
+    } catch (std::invalid_argument e) { assert(std::string(e.what()).compare("Extra closing parenthesis") == 0); }
 
     auto alg = make_sequence("(R U R' U' R' F R2 U' R' U' R U R' F')", "T-perm");
     assert(alg.size() == 14);
-    assert(alg.inv_flag == true);
+    assert(std::all_of(alg.inverse_flags.begin(), alg.inverse_flags.end(), [](bool flag){return flag;}));
     assert(alg.back() == F3);
     assert(alg.comment == "T-perm");
     alg.show();
 
     auto alg2 = Sequence<Move>({R, U, R3, U3, R3, F, R2, U3, R3, U3, R, U, R3, F3});
     assert(alg2.size() == 14);
-    assert(alg2.inv_flag == false);
+    assert(std::none_of(alg2.inverse_flags.begin(), alg2.inverse_flags.end(), [](bool flag){return flag;}));
     assert(alg2.back() == F3);
+
+    auto alg3 = make_sequence("R U R'(D2L ) U(D2F)", "NISS");
+    assert(alg3.size() == 8);
+    assert(std::all_of(alg3.inverse_flags.begin(), alg3.inverse_flags.begin() + 4, [](bool flag){return flag;}));
+    assert(std::none_of(alg3.inverse_flags.begin() + 4, alg3.inverse_flags.begin() + 8, [](bool flag){return flag;}));
+    assert(alg3.back() == U);
+    assert(alg3.to_string().compare("(D2 L D2 F) R U R' U // NISS (8)") == 0);
 
     Skeleton<Move> skel;
     skel.prepend(make_sequence("B' L D", "222"));
