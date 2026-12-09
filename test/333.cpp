@@ -237,11 +237,14 @@ void test_algorithm() {
 void test_apply() {
     auto cube = CubieCube();
 
-    cube.apply(make_sequence("R U R' F' U2 L' U' L F U2"));
+    cube.apply(" R U R' F' U2 L'   U' LF U2");
     assert(cube.is_solved());
 
-    cube.apply(make_sequence("R' U' L2 B2 R' D' U2 F R F"));
-    cube.apply(make_sequence("(R' U' L2 B2 R' D' U2 F R F)"));
+    cube.apply("R' U' L2 B2 R' D' U2 F R F");
+    cube.apply("(R' U' L2 B2 R' D' U2 F R F)");
+    assert(cube.is_solved());
+
+    cube.apply("(R U'D2 L F)R U'D2 L F");
     assert(cube.is_solved());
 }
 

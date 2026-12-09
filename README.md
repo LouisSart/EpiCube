@@ -18,6 +18,3 @@ Same for the 2x2x2
 
 - Store the conjugated move in Node instead of rotating it back in the get_path member function
 - Remove archive whenever safe
-- Improve input :
-    - understand niss
-    - do not need moves to be splitted by blanks

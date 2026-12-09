@@ -209,13 +209,17 @@ CubieCube::CubieCube(const Sequence<Move> &scramble) { apply(scramble); }
 CubieCube::CubieCube(const std::string &scramble) { apply(make_sequence(scramble)); }
 
 void CubieCube::corner_apply(const Move& m) {
-    cp.compose(CPs[m]);
-    co = (co * CPs[m]) + COs[m];
+    if (m != Move:: NONE){
+        cp.compose(CPs[m]);
+        co = (co * CPs[m]) + COs[m];
+    }
 }
 
 void CubieCube::edge_apply(const Move& m) {
-    ep.compose(EPs[m]);
-    eo = (eo * EPs[m]) + EOs[m];
+    if (m != Move:: NONE){
+        ep.compose(EPs[m]);
+        eo = (eo * EPs[m]) + EOs[m];
+    }
 }
 
 void CubieCube::apply(const Move& m) {
@@ -224,17 +228,18 @@ void CubieCube::apply(const Move& m) {
 }
 
 void CubieCube::apply(const Sequence<Move> &seq) {
-    if (!seq.inv_flag) {
-        for (Move m : seq) {
-            apply(m);
-        }
-    } else {
-        CubieCube tmp;
-        for (Move m : seq) {
-            tmp.apply(m);
-        }
-        *this = tmp.get_inverse() * (*this);
+    CubieCube normal, inverse;
+
+    for (unsigned k = 0; k < seq.size(); ++k) {
+        if (seq.inverse_flags[k]) inverse.apply(seq[k]);
+        else normal.apply(seq[k]);
     }
+
+    (*this) = inverse.get_inverse() * (*this) * normal;
+};
+
+void CubieCube::apply(const std::string scramble) {
+    apply(make_sequence(scramble));
 };
 
 CubieCube CubieCube::get_conjugate(const CubieCube &conj) const {

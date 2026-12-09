@@ -23,8 +23,9 @@ struct CubieCube {
     void corner_apply(const Move&);
     void edge_apply(const Move&);
     void apply(const Move&);
-    void show() const;
     void apply(const Sequence<Move> &);
+    void apply(const std::string scramble);
+    void show() const;
     CubieCube get_conjugate(const CubieCube&) const;
     CubieCube get_conjugate(const unsigned&) const;
     CubieCube get_inverse() const;
